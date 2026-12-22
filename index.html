@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Verifica di analisi logica</title>
+<meta name="claude:search" content="Verifica interattiva di analisi logica per la scuola media con 52 frasi. L’alunno scrive nome e iniziale del cognome, sceglie dai menu a tendina la funzione di ogni parte, consegna e genera un codice con le risposte da dare all’insegnante.">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2433;--mut:#5b6577;--line:#d5dae3;--acc:#24509b;--ok:#1e7a46;--ko:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#141821;--card:#1c2230;--ink:#e8ebf2;--mut:#9aa4b8;--line:#333f57;--acc:#8fb1ee;--ok:#6fd39b;--ko:#ff9a92}}
+*{box-sizing:border-box}
+html{padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+main{max-width:980px;margin:0 auto}
+h1{font:700 1.6rem Georgia,serif;margin:.2em 0}
+.top,.card,.res{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:12px}
+.top p{margin:.3em 0;color:var(--mut)}
+label{font-weight:600}
+input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+#nome{width:min(260px,100%)}#ini{width:52px;text-align:center;text-transform:uppercase}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.card h3{margin:0 0 10px;font-size:1rem;color:var(--acc)}
+.fr{display:flex;flex-wrap:wrap;gap:12px 10px}
+.ch{display:flex;flex-direction:column;gap:3px}
+.ch span.t{font:1.1rem Georgia,serif;padding:0 2px}
+.pl{font:1.1rem Georgia,serif;align-self:flex-start;padding:0 2px}
+select{font:inherit;font-size:.85rem;padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);max-width:200px}
+select:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+select.on{border-color:var(--acc)}
+.bar{position:sticky;bottom:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+button,.btn{font:inherit;font-weight:600;padding:8px 16px;border-radius:6px;border:1px solid var(--acc);background:var(--acc);color:var(--card);cursor:pointer;text-decoration:none;display:inline-block}
+button.s,.btn.s{background:transparent;color:var(--acc)}
+.err{color:var(--ko);font-weight:600}.okm{color:var(--ok);font-weight:600}
+textarea{width:100%;font:.9rem monospace;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);margin:10px 0}
+.res{display:none}
+</style></head><body><main>
+<div class="top"><h1>Verifica di analisi logica</h1>
+<p>Per ogni parte della frase scegli dal menu la sua funzione logica. Alla fine premi «Consegna la verifica»: non vedrai il punteggio, che ti sarà comunicato dall’insegnante.</p>
+<div class="row"><label for="nome">Nome</label><input id="nome" maxlength="30" autocomplete="off"><label for="ini">Iniziale del cognome</label><input id="ini" maxlength="1" autocomplete="off"></div>
+<p style="margin-top:8px">Scrivi soltanto il nome e la prima lettera del cognome.</p></div>
+<div id="q"></div><div class="res" id="res"></div>
+<div class="bar" id="bar"><span id="prog"></span><span id="msg" class="err"></span><button id="go">Consegna la verifica</button></div></main>
+<script>
+const D={"n":284,"labels":["","Soggetto","Predicato verbale","Predicato nominale","Complemento oggetto","Compl. predicativo del soggetto","Compl. predicativo dell’oggetto","Attributo","Apposizione","Compl. di specificazione","Compl. di termine","Compl. d’agente","Compl. di causa efficiente","Compl. di stato in luogo","Compl. di moto a luogo","Compl. di moto da luogo","Compl. di moto per luogo","Compl. di tempo determinato","Compl. di tempo continuato","Compl. di mezzo","Compl. di modo","Compl. di compagnia","Compl. di causa","Compl. di fine","Compl. di argomento","Compl. di materia","Compl. di qualità","Compl. di limitazione","Compl. di paragone","Compl. partitivo","Compl. di età","Compl. di stima","Compl. di prezzo","Compl. di colpa","Compl. di pena","Compl. di abbondanza","Compl. di privazione","Compl. di vantaggio","Compl. di svantaggio","Compl. di rapporto o relazione","Compl. di esclusione","Compl. di sostituzione","Compl. di scambio","Compl. concessivo","Compl. distributivo","Compl. di vocazione","Compl. di esclamazione","Compl. di denominazione","Compl. di allontanamento o separazione","Compl. di origine o provenienza"],"groups":[["Frase minima",[1,2,3,4]],["Predicativi, attributo, apposizione",[5,6,7,8]],["Complementi indiretti",[9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,47,48,49]],["Complementi del quarto gruppo",[33,34,35,36,37,38,39,40,41,42,43,44,45,46]]],"sents":[[["Ieri,",1],["nell’aula",1],["del tribunale,",1],["l’avvocato",1],["ha parlato",1],["per due ore",1],["a favore dell’imputato.",1]],[["Il giudice",1],["ha condannato",1],["l’imputato",1],["per furto",1],["a due anni",1],["di carcere.",1]],[["La seduta",1],["è stata interrotta",1],["dal temporale",1],["per un’ora",1],["nel pomeriggio.",1]],[["Il testimone",1],["ha parlato",1],["contro l’imputato",1],["con voce",1],["tremante",1],["davanti al giudice.",1]],[["Nella città",1],["di Ravenna",1],["abitano",1],["alcuni",1],["dei suoi",1],["amici.",1]],[["Sabato",1],["il mercatino",1],["della scuola",1],["era pieno",1],["di bancarelle.",1]],[["Il cortile",1],["della scuola",1],["era privo",1],["d’ombra",1],["da molti anni.",1]],[["Al mercatino",1],["Marco",1],["ha scambiato",1],["il suo",1],["pallone",1],["con una bicicletta.",1]],[["Tutti",1],["gli alunni,",1],["tranne Sara,",1],["hanno mangiato",1],["una fetta",1],["di torta",1],["a testa.",1]],[["Marco,",1],["finisci",1],["il tema",1],["sulla storia",1],["di Bologna",1],["in biblioteca.",1]],[["Stasera",1],["scrivo",1],["il tema",1],["con la penna",1],["blu",1],["per l’esame.",1]],[["Povero te,",1],["sembri",1],["più stanco",1],["di Luca",1],["per lo studio",1],["eccessivo!",1]],[["Domani",1],["Anna",1],["parlerà",1],["al posto di Sara",1],["con il preside.",1]],[["Mio nonno,",1],["un uomo",1],["di ottant’anni,",1],["è tornato",1],["dal mercato.",1]],[["Il nonno",1],["è tornato",1],["a casa",1],["per la strada",1],["più breve",1],["con un amico.",1]],[["La nonna",1],["ha regalato",1],["alla nipote",1],["una collana",1],["d’oro",1],["con gioia.",1]],[["Nella notte",1],["il vaso",1],["della nonna",1],["è stato rotto",1],["dal vento.",1]],[["In cucina",1],["la torta",1],["è stata mangiata",1],["dal gatto di Luca",1],["durante la cena.",1]],[["Alla stazione,",1],["ahimè,",0],["povero me,",1],["ho perso",1],["il treno",1],["delle otto",1],["per la fretta!",1]],[["Nella classe",1],["nostra",1],["Anna",1],["è più brava",1],["di Giulia",1],["in matematica.",1]],[["Marco,",1],["un ragazzo",1],["dagli occhi azzurri,",1],["è bravo",1],["in storia.",1]],[["Il treno",1],["parte",1],["dalla stazione",1],["per Milano",1],["alle sette",1],["con un ritardo",1],["lieve.",1]],[["Ieri",1],["ho comprato",1],["un libro",1],["usato",1],["a dieci euro",1],["in libreria.",1]],[["Dopo un’analisi",1],["attenta",1],["il perito",1],["ha stimato",1],["il quadro",1],["cinquemila euro.",1]],[["Ieri",1],["il preside",1],["ha nominato",1],["Marco",1],["rappresentante",1],["di classe.",1]],[["Sul tavolo",1],["ci sono",1],["da stamattina",1],["tre",1],["quaderni",1],["della maestra.",1]],[["Mio fratello",1],["è",1],["in camera",1],["con gli amici",1],["da due ore.",1]],[["Bologna,",1],["città",1],["universitaria,",1],["è ricca",1],["di storia",1],["da secoli.",1]],[["La stanza",1],["della casa",1],["vecchia",1],["era povera",1],["di luce",1],["per le tende",1],["pesanti.",1]],[["Durante l’intervallo",1],["Marco",1],["ha litigato",1],["con Paolo",1],["per un pallone.",1]],[["In classe",1],["i ragazzi",1],["hanno discusso",1],["della gita",1],["con la professoressa.",1]],[["In municipio",1],["il sindaco",1],["lavora",1],["per i cittadini",1],["da molti anni.",1]],[["Nonostante la pioggia,",1],["i ragazzi",1],["sono usciti",1],["da scuola",1],["con gli ombrelli",1],["alle cinque.",1]],[["Il nuovo",1],["supermercato",1],["agisce",1],["a danno dei negozi",1],["piccoli",1],["del quartiere",1],["da anni.",1]],[["Marco",1],["si allena",1],["tre volte",1],["alla settimana",1],["in palestra",1],["con un compagno.",1]],[["Dopo il suono",1],["della campanella",1],["gli studenti",1],["entrano",1],["in classe",1],["uno alla volta.",1]],[["Il vigile",1],["ha multato",1],["l’automobilista",1],["di cento euro",1],["per eccesso",1],["di velocità.",1]],[["Ragazzi,",1],["ascoltate",1],["con attenzione",1],["la spiegazione",1],["del professore.",1]],[["Anna",1],["ha dato",1],["a Sara",1],["la sua",1],["penna",1],["in cambio di un quaderno.",1]],[["Invece del diritto",1],["alla casa",1],["il governo",1],["ha approvato",1],["un decreto",1],["che",1],["limita",1],["le libertà",1],["costituzionali",1],["di manifestare.",1]],[["Le volontarie",1],["si davano",1],["il cambio",1],["ogni 4 ore.",1]],[["Le volontarie",1],["camminavano",1],["verso il centro",1],["in fila",1],["per due.",1]],[["L’aristocratico",1],["ha avuto",1],["una discussione",1],["con il parlamentare",1],["sulle possibilità",1],["di successo",1],["della rivoluzione.",1]],[["Evviva,",0],["ho preso",1],["dieci!",1]],[["Oh,",0],["poveri noi!",1],["Abbiamo preso",1],["un pessimo",1],["voto.",1]],[["Il partito",1],["ha votato",1],["per le lavoratrici.",1]],[["È un politico",1],["privo",1],["di dignità.",1]],[["Quella",1],["regione",1],["è ben fornita",1],["di industrie",1],["belliche.",1]],[["L’alcol",1],["è dannoso",1],["per il fegato.",1]],[["Laura",1],["ha fatto",1],["molti",1],["sacrifici",1],["per la causa.",1]],[["Stasera",1],["farò",1],["pace",1],["con Milena.",1]],[["Stasera",1],["uscirò",1],["con Milena.",1]]]},N=D.n,SALT='AL-QG40-2026';
+let ans=new Array(N).fill(0),who={n:'',i:''},sub=false,k0=0;
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const opts='<option value="0">— scegli —</option>'+D.groups.map(g=>'<optgroup label="'+g[0]+'">'+g[1].map(i=>'<option value="'+i+'">'+D.labels[i]+'</option>').join('')+'</optgroup>').join('');
+$('q').innerHTML=D.sents.map((s,i)=>'<div class="card"><h3>Frase '+(i+1)+'</h3><div class="fr">'+s.map(t=>t[1]?'<div class="ch"><span class="t">'+t[0]+'</span><select data-i="'+(k0++)+'" aria-label="Frase '+(i+1)+': '+t[0]+'">'+opts+'</select></div>':'<span class="pl">'+t[0]+'</span>').join('')+'</div></div>').join('');
+const sels=[...document.querySelectorAll('select')];
+const upd=()=>{$('prog').textContent='Risposte: '+ans.filter(a=>a).length+' / '+N};
+sels.forEach(s=>s.addEventListener('change',()=>{ans[+s.dataset.i]=+s.value;s.classList.toggle('on',!!+s.value);upd()}));upd();
+const barHtml=$('bar').innerHTML;
+function bindGo(){$('go').onclick=ask;upd()}
+function ask(){
+ const n=$('nome').value.trim().replace(/\s+/g,' '),i=$('ini').value.trim().toUpperCase(),m=$('msg');
+ if(!/^[\p{L}][\p{L}' -]{1,29}$/u.test(n)){m.textContent='Scrivi il tuo nome (solo lettere).';$('nome').focus();return}
+ if(!/^\p{L}$/u.test(i)){m.textContent='Scrivi una sola lettera: l’iniziale del cognome.';$('ini').focus();return}
+ m.textContent='';who={n:n,i:i};const v=ans.filter(a=>!a).length;
+ $('bar').innerHTML='<span><b>'+(v?'Ci sono '+v+' risposte vuote. ':'')+'Dopo la consegna non potrai più modificare le risposte.</b> Consegnare?</span><span><button class="s" id="no">Annulla</button> <button id="yes">Sì, consegno</button></span>';
+ $('no').onclick=()=>{$('bar').innerHTML=barHtml;bindGo()};
+ $('yes').onclick=deliver;
+}
+bindGo();
+function deliver(){
+ sub=true;sels.forEach(s=>s.disabled=true);$('nome').disabled=true;$('ini').disabled=true;$('bar').style.display='none';
+ const r=$('res');r.style.display='block';
+ r.innerHTML='<strong>Verifica consegnata</strong><p>Grazie, <b>'+esc(who.n)+' '+who.i+'.</b> Premi il pulsante, copia il codice e consegnalo all’insegnante come ti ha indicato.</p><p><button id="gb">Genera codice</button></p><div id="cd"></div>';
+ $('gb').onclick=gen;r.scrollIntoView({behavior:'smooth'});
+}
+function fnv(b){let x=2166136261;for(const v of b){x^=v;x=Math.imul(x,16777619)>>>0}return x}
+function ks(n){let s=20261222,o=[];for(let i=0;i<n;i++){s=(Math.imul(s,1103515245)+12345)&0x7fffffff;o.push((s>>>16)&255)}return o}
+function makeCode(){
+ const E=new TextEncoder(),nm=E.encode(who.n+'|'+who.i),plain=[4,N>>8,N&255,nm.length,...nm,...ans],x=fnv([...plain,...E.encode(SALT)]);
+ const full=[...plain,(x>>>16)&255,(x>>>8)&255,x&255],k=ks(full.length);let r='';
+ full.forEach((b,i)=>{r+=String.fromCharCode(b^k[i])});
+ return btoa(r).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function gen(){
+ $('cd').innerHTML='<textarea id="ta" rows="4" readonly>'+makeCode()+'</textarea><button id="cp">Copia il codice</button> <span id="cm" class="okm"></span>';
+ $('gb').textContent='Rigenera codice';
+ $('cp').onclick=()=>{const t=$('ta'),m=$('cm');t.focus();t.select();
+  const fin=()=>{m.textContent='✓ Codice copiato'},fb=()=>{try{document.execCommand('copy');fin()}catch(e){m.textContent='Seleziona il codice e copialo a mano (Ctrl+C)'}};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t.value).then(fin,fb)}else fb()};
+}
+window.onbeforeunload=e=>{if(!sub&&ans.some(a=>a)){e.preventDefault();e.returnValue=''}};
+</script></body></html>
